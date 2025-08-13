@@ -34,4 +34,6 @@ While this project demonstrates a custom implementation of pagination with TipTa
 - Built-in pagination
 - Page breaks
 - Headers and footers with dynamic content
-(Do note I had no knowledge about Tiptap till now , but i learnt how much ever i could and tried to come up with the best approach i could in given time)
+
+
+##(Do note I had no knowledge about Tiptap till now , but i learnt how much ever i could and tried to come up with the best approach i could in given time)
