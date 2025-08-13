@@ -4,6 +4,8 @@ This project demonstrates advanced document pagination with React and TipTap, sh
 
 ## Features & Implementation
 
+###Live Link https://remarkable-jelly-534a7c.netlify.app/
+
 ### Visual Page Boundaries for A4
 The project implements visual A4 page boundaries through the custom `PageExtension.js` that creates a structure with:
 - Pages represented as persistent DOM nodes
