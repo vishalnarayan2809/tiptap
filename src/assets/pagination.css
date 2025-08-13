@@ -1,0 +1,71 @@
+.rm-pagination-gap {
+  border-top: 1px solid #e5e5e5;
+  border-bottom: 1px solid #e5e5e5;
+}
+
+.rm-with-pagination .rm-page-footer::after {
+  color: #6b7280;
+}
+
+.rm-with-pagination .rm-page-footer,
+.rm-with-pagination .rm-page-header {
+  background-color: #f8f9fa;
+}
+
+.rm-with-pagination table tr:is(:first-child) {
+  margin-top: 1rem;
+}
+
+.rm-with-pagination table tr:is(:last-child) {
+  margin-bottom: 1rem;
+}
+
+/* Manual page break spacer (dynamic height computed by plugin) */
+.manual-page-break-spacer {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+  position: relative;
+  /* invisible by default; height will be computed */
+  background: transparent;
+}
+
+/* New persistent page layout */
+.doc-page {
+  width: 595px; /* A4 width at 72dpi */
+  height: 842px; /* A4 height at 72dpi - fixed height instead of min-height */
+  position: relative;
+  box-sizing: border-box;
+  background: white;
+  margin: 0 auto 20px auto;
+  box-shadow: 0 0 0 1px #e5e7eb;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.doc-page-header, .doc-page-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+  padding: 4px 16px;
+  background: #f8f9fa;
+  box-sizing: border-box;
+}
+.doc-page-header { height: 50px; border-bottom: 1px solid #e5e7eb; }
+.doc-page-footer { height: 40px; border-top: 1px solid #e5e7eb; margin-top: auto; }
+.doc-page-body {
+  flex: 1 0 auto;
+  padding: 8px 20px;
+  box-sizing: border-box;
+  overflow: visible;
+  height: calc(842px - 90px); /* A4 height minus header/footer heights */
+  width: 100%;
+}
+
+/* Print adjustments */
+@media print {
+  body { background: white !important; }
+  .doc-page { box-shadow: none; page-break-after: always; margin: 0 auto; }
+  .doc-page:last-child { page-break-after: auto; }
+}

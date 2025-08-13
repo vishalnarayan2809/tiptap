@@ -1,0 +1,233 @@
+*,*::after,*::before {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  overflow-x: hidden;
+  width: 100%;
+font-family: sans-serif;
+}
+
+
+body{
+    background-color: #FCFAFF;
+    height: 100vh;
+}
+
+#root{
+    height: 100%;
+    width: 100%;
+    display: flex;
+    align-items: stretch;
+    overflow: hidden;
+    max-width: 100vw;
+}
+
+main{
+    height: 100%;
+}
+
+
+.sidebar{
+    margin: 1rem;
+    height: 93%;
+    background-color: #352442;
+    border-radius: 20px;
+    transition: all 0.3s ease-in-out;
+    overflow: hidden;
+}
+.sidebar.open {
+    min-width: 250px;
+    width: 250px;
+}
+
+.sidebar.closed {
+    min-width: 50px;
+    width: 50px;
+}
+
+.sidebar-content{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    height: 100%;
+    width: 100%;
+    transition: all 0.3s ease;
+}
+.new-chat{  
+    background-color: #E07A53;
+    color: white;
+    width: 80%;
+    margin: 1rem;
+    padding: 0.5rem;
+    font-family: inherit;
+    border: none;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+a{
+    text-decoration: none;
+    color: white;
+}
+
+.content-box{
+    background-color: #694C80;
+    width: 80%;
+    margin-bottom: 1rem;
+    padding: 0.5rem;
+    height: auto;
+    border-radius: 8px;
+    font-weight: 500;
+}
+
+.content-heading{
+    background-color: #4F3861;
+    display: inline-block;
+    font-size: 0.6rem;
+    padding: 0.2rem;
+    border-radius: 4px; 
+    font-weight: 200;
+
+}
+
+.content-box{
+    color: white;
+
+}
+
+.content-content{
+    margin: 0.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.8rem;
+}
+
+
+
+.tab span{
+    margin-right: 1rem;
+}
+
+.tab p{
+
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.history{
+    width: 80%;
+    padding: 0.4rem;
+    background-color: #4F3861;
+    color: white;
+    border: none;
+    border-radius: 6px;
+}
+
+.history span{
+    margin-right: 0.5rem;
+}
+
+.chat-history {
+    color: white;
+    margin-top: 1rem;
+    max-width: 250px;
+    width: 80%;
+}
+
+.chat-history p {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    max-width: 100%;
+    overflow: hidden;
+    padding-right: 5px;
+}
+
+.chat-history p span {
+    margin-left: 0;
+    flex-shrink: 0;
+    padding-left: 8px;
+}
+
+/* Add text truncation for chat history items */
+.chat-history .history-title {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-grow: 1;
+    max-width: calc(100% - 30px); /* Reserve space for the icon */
+    margin-right: 10px; /* Add some spacing between text and icon */
+}
+
+.chat-history .icon-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px; /* Ensure the icon has minimum width */
+}
+
+.logo{
+    color: white;
+    display: flex;
+    justify-content: space-between;
+    margin: 1rem;
+    width: 80%;
+    align-items: center;
+}
+
+.logo span {
+    transition: opacity 0.3s ease;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.sidebar.closed .logo {
+    justify-content: center;
+    margin: 1rem auto;
+}
+
+.sidebar.closed .logo span {
+    opacity: 0;
+    width: 0;
+    margin: 0;
+}
+
+.sidebar.closed .logo button {
+    margin: 0;
+}
+
+.editor{
+    border: 2px solid black;
+    height: 100%;
+}
+
+.editorpage{
+    height: 100%;
+    width: 100%;
+    /* Remove margin - handled by Layout component */
+}
+
+.editorNav ul{
+    list-style: none;
+    display: flex;
+    gap: 1rem;
+    
+
+}
+
+.editorNav a{
+color: black;
+}
+
+/* Safety: containers never exceed viewport */
+.text-editor-container,
+.page-preview-container {
+  max-width: 100vw;
+  overflow-x: hidden;
+}

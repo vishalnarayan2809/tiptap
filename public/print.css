@@ -1,0 +1,238 @@
+/* Print-specific styles for TipTap document export */
+@media print {
+  /* Reset all margins and padding for clean print */
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Page setup for A4 */
+  @page {
+    size: A4;
+    margin: 0;
+    padding: 0;
+    width: 210mm;
+    height: 297mm;
+  }
+
+  /* Hide everything by default */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Only show the printable content */
+  .print-content,
+  .print-content * {
+    visibility: visible;
+  }
+
+  /* Position print content at top of page */
+  .print-content {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 210mm;
+    max-width: 210mm;
+    margin: 0 auto;
+    background: white;
+  }
+
+  /* Page styling to match screen display exactly */
+  .doc-page {
+    width: 210mm !important; /* A4 width */
+    min-height: 297mm !important; /* A4 height */
+    position: relative;
+    box-sizing: border-box;
+    background: white;
+    margin: 0;
+    padding: 0;
+    box-shadow: none;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    page-break-after: always;
+    page-break-inside: avoid;
+    overflow: hidden;
+  }
+
+  /* Ensure last page doesn't have page break */
+  .doc-page:last-child {
+    page-break-after: auto;
+  }
+
+  /* Header styling */
+  .doc-page-header {
+    height: 50px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    padding: 4px 16px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e5e7eb;
+    box-sizing: border-box;
+    flex-shrink: 0;
+  }
+
+  /* Footer styling */
+  .doc-page-footer {
+    height: 40px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    padding: 4px 16px;
+    background: #f8f9fa;
+    border-top: 1px solid #e5e7eb;
+    box-sizing: border-box;
+    flex-shrink: 0;
+    margin-top: auto;
+  }
+
+  /* Body content area */
+  .doc-page-body {
+    flex: 1 1 auto;
+    padding: 8px 20px;
+    box-sizing: border-box;
+    overflow: visible;
+    font-size: 12pt;
+    line-height: 1.5;
+    font-family: 'Times New Roman', serif;
+    width: 100%;
+    min-height: calc(297mm - 90px); /* A4 height minus header/footer heights */
+    height: auto;
+  }
+
+  /* Typography */
+  .doc-page-body p {
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+  }
+
+  .doc-page-body h1 {
+    font-size: 2em;
+    margin: 0.5em 0;
+    font-weight: 700;
+    page-break-after: avoid;
+  }
+
+  .doc-page-body h2 {
+    font-size: 1.5em;
+    margin: 0.5em 0;
+    font-weight: 600;
+    page-break-after: avoid;
+  }
+
+  .doc-page-body h3 {
+    font-size: 1.25em;
+    margin: 0.5em 0;
+    font-weight: 600;
+    page-break-after: avoid;
+  }
+
+  /* Lists */
+  .doc-page-body ul,
+  .doc-page-body ol {
+    padding-left: 2rem;
+    margin: 0.75rem 0;
+  }
+
+  .doc-page-body li {
+    margin: 0.25rem 0;
+  }
+
+  /* Tables */
+  .doc-page-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+    page-break-inside: avoid;
+  }
+
+  .doc-page-body table td,
+  .doc-page-body table th {
+    border: 1px solid #d1d5db;
+    padding: 8px 12px;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .doc-page-body table th {
+    background-color: #f9fafb;
+    font-weight: 600;
+  }
+
+  /* Blockquotes */
+  .doc-page-body blockquote {
+    margin: 0.75rem 0;
+    padding: 0.5rem 1rem;
+    border-left: 4px solid #694C80;
+    background: #f1edf5;
+    color: #352442;
+    font-style: italic;
+  }
+
+  /* Code */
+  .doc-page-body code {
+    background: #f4f4f4;
+    padding: 2px 4px;
+    border-radius: 4px;
+    font-family: "Courier New", monospace;
+    font-size: 0.9em;
+  }
+
+  .doc-page-body pre {
+    background: #f4f4f4;
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    overflow: visible;
+    font-family: "Courier New", monospace;
+    font-size: 0.9em;
+    margin: 0.75rem 0;
+    page-break-inside: avoid;
+  }
+
+  /* Horizontal rules */
+  .doc-page-body hr {
+    border: none;
+    border-top: 1px solid #cbd5e1;
+    margin: 1.25rem 0;
+  }
+
+  /* Hide any UI elements that shouldn't print */
+  .button-group,
+  .editor-nav,
+  .sidebar,
+  .page-indicator,
+  button,
+  .manual-page-break,
+  .page-break-marker {
+    display: none !important;
+  }
+
+  /* Ensure proper text rendering */
+  .doc-page-body * {
+    color: black !important;
+    background: transparent !important;
+  }
+
+  /* Special handling for text styles that should be preserved */
+  .doc-page-body strong,
+  .doc-page-body b {
+    font-weight: bold !important;
+  }
+
+  .doc-page-body em,
+  .doc-page-body i {
+    font-style: italic !important;
+  }
+
+  .doc-page-body u {
+    text-decoration: underline !important;
+  }
+
+  .doc-page-body s {
+    text-decoration: line-through !important;
+  }
+}
