@@ -1,84 +1,160 @@
+// TipTap Component - Core rich text editor with advanced pagination features
+// This is the heart of the application, providing a full-featured document editor
+// with automatic pagination, headers/footers, tables, and export capabilities
+
 import { EditorContent } from "@tiptap/react"
 import { Editor } from '@tiptap/core'
 import StarterKit from "@tiptap/starter-kit"
 import Underline from "@tiptap/extension-underline"
 import FontFamily from "@tiptap/extension-font-family"
 import TextStyle from "@tiptap/extension-text-style"
-// Replaced external FontSize (v3) with internal compatibility extension
+// Custom font size extension for compatibility with current TipTap version
 import FontSizeCompat from "../extensions/FontSizeCompat"
 import { useState, useEffect } from "react"
 import "../assets/editorStyles.css"
 import "../assets/pagination.css"
+// Table editing extensions for rich document creation
 import Table from '@tiptap/extension-table'
 import TableRow from '@tiptap/extension-table-row'
 import TableCell from '@tiptap/extension-table-cell'
 import TableHeader from '@tiptap/extension-table-header'
-// Removed tiptap-pagination-plus; using custom persistent Page extension
+// Custom page extension for persistent pagination with headers/footers
 import { Page, PagedDocument } from '../extensions/PageExtension'
-// Import export utilities
+// Document export utilities for PDF, HTML, and print functionality
 import { printDocument, exportToPDF, exportToHTML } from '../utils/exportUtils'
-// Table support (simple) via StarterKit for now; remove custom table imports
 
+// Utility function for generating unique IDs
 const makeId = () => Math.random().toString(36).slice(2,10)
 
+/**
+ * TipTap Component - Advanced Rich Text Editor with Pagination
+ * 
+ * Core Features:
+ * - Rich text editing with comprehensive formatting options
+ * - Automatic pagination with configurable page dimensions
+ * - Headers and footers with page numbering support
+ * - Table creation and editing with cross-page support
+ * - Font family and size controls
+ * - Manual page break insertion
+ * - Export to PDF, HTML, and print functionality
+ * - Real-time content persistence
+ * 
+ * Technical Features:
+ * - Controlled editor lifecycle for stability
+ * - Custom page extension for document structure
+ * - Error boundary integration for robustness
+ * - Responsive design with mobile support
+ * 
+ * Props:
+ * - onSubmit: Callback for document content changes
+ * - initialContent: Starting content (HTML string or JSON)
+ */
 export default function Tiptap({ onSubmit, initialContent }) {
+  // UI state management for formatting controls
   const [currentFontFamily, setCurrentFontFamily] = useState('')
   const [currentFontSize, setCurrentFontSize] = useState('16')
-  const [, setForce] = useState({}) // re-render trigger
+  const [, setForce] = useState({}) // Force re-render trigger for UI updates
+  
+  // Header and footer management state
   const [isHeaderFooterMode, setIsHeaderFooterMode] = useState(false)
   const [headerText, setHeaderText] = useState('Document Header')
   const [footerLeftText, setFooterLeftText] = useState('Page {page}')
   const [footerRightText, setFooterRightText] = useState('TipTap Editor')
-  const [editingHeaderFooter, setEditingHeaderFooter] = useState(null) // 'header', 'footerLeft', 'footerRight', or null
+  const [editingHeaderFooter, setEditingHeaderFooter] = useState(null) // Tracks which header/footer is being edited
 
-  // Version key to trigger controlled editor rebuild (used when applying header/footer changes)
-  const [editorVersion, setEditorVersion] = useState(0)
-  const [editor, setEditor] = useState(null)
+  // Editor lifecycle management
+  const [editorVersion, setEditorVersion] = useState(0) // Triggers controlled editor rebuild
+  const [editor, setEditor] = useState(null) // Current editor instance
 
-  // Build extensions list (not memoized by header/footer directly to avoid rebuild every keystroke)
+  /**
+   * buildExtensions - Configures all TipTap extensions for the editor
+   * 
+   * Extension Configuration:
+   * - PagedDocument: Replaces default document to support page-based structure
+   * - StarterKit: Basic editing features (bold, italic, lists, etc.)
+   * - Text formatting: Underline, font family, font size controls
+   * - Tables: Full table editing with headers and resizing
+   * - Page: Custom pagination with A4 dimensions and header/footer support
+   * 
+   * Returns: Array of configured TipTap extensions
+   */
   const buildExtensions = () => [
-    // Replace Document so that pages are top-level
+    // Custom document replacement to enable page-based content structure
     PagedDocument,
+    // Core editing features with document replacement disabled
     StarterKit.configure({ underline: false, document: false }),
     Underline,
     TextStyle,
     FontFamily.configure({ types: ['textStyle'] }),
     FontSizeCompat,
+    // Table editing suite for rich document creation
     Table.configure({ resizable: false }),
     TableRow,
     TableCell,
     TableHeader,
+    // Custom page extension with A4 configuration and header/footer support
     Page.configure({
-      pageHeight: 842, // A4 height at 72dpi
+      pageHeight: 842, // A4 height at 72dpi (standard print dimensions)
       pageWidth: 595, // A4 width at 72dpi
       marginTop: 20,
       marginBottom: 20,
       marginLeft: 20,
       marginRight: 20,
-      headerHeight: 50,
-      footerHeight: 40,
+      headerHeight: 50, // Space reserved for header content
+      footerHeight: 40, // Space reserved for footer content
       headerLeft: headerText,
-      headerRight: new Date().toLocaleDateString(),
-      footerLeft: footerLeftText,
+      headerRight: new Date().toLocaleDateString(), // Dynamic date
+      footerLeft: footerLeftText, // Supports {page} placeholder
       footerRight: footerRightText,
-      autoPaginate: true,
+      autoPaginate: true, // Automatic content overflow handling
       debug: false,
-      maxReflowIterations: 10, // Increased for better pagination
+      maxReflowIterations: 10, // Prevents infinite pagination loops
     })
   ]
 
-  // Ensure content always wrapped in a page node
+  /**
+   * wrapJsonDoc - Ensures document content is properly structured with page nodes
+   * 
+   * Purpose:
+   * - Converts legacy content to page-based structure
+   * - Handles both JSON and empty content scenarios
+   * - Maintains document integrity for pagination system
+   * 
+   * @param {Object} json - Document JSON structure
+   * @returns {Object} - Properly wrapped document with page nodes
+   */
   const wrapJsonDoc = (json) => {
-    const makePage = (inner) => ({ type: 'page', attrs: { id: Math.random().toString(36).slice(2), pageNumber: 1 }, content: inner })
-    if (!json || json.type !== 'doc') return { type: 'doc', content: [ makePage([{ type: 'paragraph' }]) ] }
-    if (json.content?.some(n => n.type === 'page')) return json
+    const makePage = (inner) => ({ 
+      type: 'page', 
+      attrs: { id: Math.random().toString(36).slice(2), pageNumber: 1 }, 
+      content: inner 
+    })
+    
+    // Handle empty or invalid documents
+    if (!json || json.type !== 'doc') 
+      return { type: 'doc', content: [ makePage([{ type: 'paragraph' }]) ] }
+    
+    // Document already has page structure
+    if (json.content?.some(n => n.type === 'page')) 
+      return json
+    
+    // Wrap existing content in page structure
     return { type: 'doc', content: [ makePage(json.content || [{ type: 'paragraph' }]) ] }
   }
 
-  // Controlled editor lifecycle
+  /**
+   * Editor Lifecycle Management Effect
+   * 
+   * Manages controlled creation and destruction of editor instances
+   * Triggered by editorVersion changes (e.g., header/footer updates)
+   * Preserves content across rebuilds and handles initialization
+   */
   useEffect(() => {
+    // Preserve current content before rebuilding
     const previousRaw = editor ? editor.getJSON() : (initialContent || '')
     const previousContent = typeof previousRaw === 'string' ? wrapJsonDoc(null) : wrapJsonDoc(previousRaw)
+    
+    // Clean up existing editor instance
     if (editor) {
       editor.destroy()
     }
@@ -92,33 +168,41 @@ export default function Tiptap({ onSubmit, initialContent }) {
             class: "prose prose-sm sm:prose lg:prose-lg xl:prose-2xl mx-auto focus:outline-none min-h-[200px] px-10"
           }
         },
+        // Update UI state when editor gains focus
         onFocus: ({ editor }) => {
           const attrs = editor.getAttributes('textStyle')
           setCurrentFontFamily(attrs.fontFamily || '')
           setCurrentFontSize((attrs.fontSize || '16px').replace('px',''))
         },
+        // Update UI state when selection changes (toolbar synchronization)
         onSelectionUpdate: ({ editor }) => {
           const attrs = editor.getAttributes('textStyle')
           setCurrentFontFamily(attrs.fontFamily || '')
           setCurrentFontSize((attrs.fontSize || '16px').replace('px',''))
-          setForce({})
+          setForce({}) // Force UI re-render for button states
         },
+        // Update UI state when content changes
         onUpdate: ({ editor }) => {
           const attrs = editor.getAttributes('textStyle')
           setCurrentFontFamily(attrs.fontFamily || '')
           setCurrentFontSize((attrs.fontSize || '16px').replace('px',''))
-          setForce({})
+          setForce({}) // Force UI re-render for button states
         }
       })
       setEditor(newEditor)
       
-      // If initial content is HTML string, apply inside a page wrapper
+      // Handle initial HTML content loading
       if (typeof initialContent === 'string' && initialContent.length) {
         const hasPageNodes = /data-type=["']page["']/.test(initialContent)
         const html = hasPageNodes ? initialContent : `<div data-type="page" data-page-number="1">${initialContent}</div>`
-        try { newEditor.commands.setContent(html, false) } catch(e) { console.error('Failed to set initial HTML content', e) }
+        try { 
+          newEditor.commands.setContent(html, false) 
+        } catch(e) { 
+          console.error('Failed to set initial HTML content', e) 
+        }
       }
       
+      // Cleanup function for component unmount
       return () => { newEditor && newEditor.destroy() }
     } catch (error) {
       console.error('Failed to create TipTap editor:', error)
@@ -128,47 +212,68 @@ export default function Tiptap({ onSubmit, initialContent }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [editorVersion])
 
+  // Content submission handler - passes current HTML to parent component
   function handleSubmit() {
     if (editor) {
       onSubmit(editor.getHTML())
     }
   }
 
+  // Font formatting functions - Handle text style changes with validation
   function handleFontFamilyChange(fontFamily){
     if(!editor) return
-    if(fontFamily === "") editor.chain().focus().unsetFontFamily().run()
-    else editor.chain().focus().setFontFamily(fontFamily).run()
+    if(fontFamily === "") 
+      editor.chain().focus().unsetFontFamily().run()
+    else 
+      editor.chain().focus().setFontFamily(fontFamily).run()
   }
+  
   function handleFontSizeChange(fontSize){
     if(!editor) return
-    if(fontSize === "") editor.chain().focus().unsetFontSize().run()
-    else editor.chain().focus().setFontSize(fontSize + 'px').run()
+    if(fontSize === "") 
+      editor.chain().focus().unsetFontSize().run()
+    else 
+      editor.chain().focus().setFontSize(fontSize + 'px').run()
     setCurrentFontSize(fontSize)
   }
+  
+  // Font size adjustment functions with bounds checking
   function increaseFontSize(){
     const currentSize = parseInt(currentFontSize) || 16
-    const newSize = Math.min(currentSize + 2, 72)
+    const newSize = Math.min(currentSize + 2, 72) // Max 72px
     handleFontSizeChange(newSize.toString())
   }
+  
   function decreaseFontSize(){
     const currentSize = parseInt(currentFontSize) || 16
-    const newSize = Math.max(currentSize - 2, 8)
+    const newSize = Math.max(currentSize - 2, 8) // Min 8px
     handleFontSizeChange(newSize.toString())
   }
 
-  const can = (fn) => editor ? fn(editor) : false
-  const runFormat = (chain) => {
+  // Utility functions for safe editor operations
+  const can = (fn) => editor ? fn(editor) : false // Safe capability checking
+  const runFormat = (chain) => { // Safe formatting execution with UI update
     if(!editor) return
     chain(editor.chain().focus()).run()
-    setForce({})
+    setForce({}) // Trigger UI refresh
   }
 
-  // Table functions
+  /**
+   * Table Management Functions
+   * 
+   * Provides comprehensive table editing capabilities:
+   * - Table creation with headers
+   * - Row and column manipulation
+   * - Safe operation handling with editor validation
+   */
+  
+  // Creates a new 3x3 table with header row
   const insertTable = () => {
     if (!editor) return
     editor.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run()
   }
 
+  // Column manipulation functions
   const addColumnBefore = () => {
     if (!editor) return
     editor.chain().focus().addColumnBefore().run()
@@ -179,6 +284,7 @@ export default function Tiptap({ onSubmit, initialContent }) {
     editor.chain().focus().addColumnAfter().run()
   }
 
+  // Row manipulation functions
   const addRowBefore = () => {
     if (!editor) return
     editor.chain().focus().addRowBefore().run()
@@ -189,30 +295,56 @@ export default function Tiptap({ onSubmit, initialContent }) {
     editor.chain().focus().addRowAfter().run()
   }
 
+  // Table deletion function
   const deleteTable = () => {
     if (!editor) return
     editor.chain().focus().deleteTable().run()
   }
 
-  // Header and Footer management functions
+  /**
+   * Header and Footer Management Functions
+   * 
+   * Handles the editing mode for headers and footers:
+   * - Toggle editing interface
+   * - Apply changes and rebuild editor with new configuration
+   * - Support for dynamic page numbering and custom text
+   */
+  
+  // Toggles header/footer editing mode and resets editing state
   const toggleHeaderFooterMode = () => {
     setIsHeaderFooterMode(!isHeaderFooterMode)
     setEditingHeaderFooter(null)
   }
 
+  // Applies header/footer changes by triggering editor rebuild
   const saveHeaderFooterChanges = () => {
-    // Trigger a rebuild with updated header/footer values
-    setEditorVersion(v => v + 1)
+    setEditorVersion(v => v + 1) // Triggers useEffect to rebuild editor with new settings
     setEditingHeaderFooter(null)
     setIsHeaderFooterMode(false)
   }
 
-  // Manual page break inserts a new persisted page node
+  /**
+   * Pagination Functions
+   * 
+   * Manual page break insertion for user-controlled pagination
+   * Works alongside automatic pagination system
+   */
+  
+  // Inserts a manual page break at current cursor position
   const addPageBreak = () => {
     if (!editor) return
     editor.chain().focus().insertPageBreak().run()
   }
 
+  /**
+   * addSampleContent - Inserts comprehensive sample document content
+   * 
+   * Purpose:
+   * - Demonstrates all editor features and capabilities
+   * - Tests pagination across multiple content types
+   * - Shows table handling, lists, formatting, and code blocks
+   * - Provides immediate content for testing and demonstration
+   */
   const addSampleContent = () => {
     if (!editor) return
     const sampleContent = `
@@ -305,7 +437,18 @@ export default function Tiptap({ onSubmit, initialContent }) {
     editor.chain().focus().setContent(sampleContent).run()
   }
 
-  // Export and Print Functions
+  /**
+   * Export and Print Functions
+   * 
+   * Provides document output capabilities:
+   * - Browser print functionality with pagination preservation
+   * - PDF export with proper formatting
+   * - HTML export for web publishing or archival
+   * 
+   * All functions include error handling for robustness
+   */
+  
+  // Print current document using browser's print functionality
   const handlePrint = () => {
     if (!editor) {
       alert('Editor not available')
@@ -315,6 +458,7 @@ export default function Tiptap({ onSubmit, initialContent }) {
     printDocument(html)
   }
 
+  // Export document as PDF with pagination preserved
   const handleExportPDF = () => {
     if (!editor) {
       alert('Editor not available')
@@ -324,6 +468,7 @@ export default function Tiptap({ onSubmit, initialContent }) {
     exportToPDF(html, 'document.pdf')
   }
 
+  // Export document as HTML file
   const handleExportHTML = () => {
     if (!editor) {
       alert('Editor not available')

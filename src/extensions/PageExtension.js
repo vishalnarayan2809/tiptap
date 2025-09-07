@@ -1,3 +1,6 @@
+// PageExtension - Custom TipTap extension for persistent document pagination
+// Provides automatic page breaking, headers/footers, and document structure persistence
+
 import { Node, mergeAttributes } from '@tiptap/core'
 import { Plugin, PluginKey } from 'prosemirror-state'
 import { TextSelection } from 'prosemirror-state'
@@ -5,39 +8,71 @@ import { v4 as uuid } from 'uuid'
 import Document from '@tiptap/extension-document'
 
 /**
- * PageExtension
- * Structural page node so pagination is persisted as part of the document.
- * Auto-paginates by measuring rendered DOM and relocating overflowing blocks
- * into following page nodes, which are real nodes (export-stable).
+ * PageExtension - Advanced pagination system for TipTap
+ * 
+ * Key Features:
+ * - Persistent page structure (pages are real document nodes)
+ * - Automatic content overflow detection and redistribution
+ * - Headers and footers with dynamic content support (page numbers, etc.)
+ * - A4 page dimensions with configurable margins
+ * - DOM-based content measurement for accurate pagination
+ * - Export-stable structure (pages persist in saved documents)
+ * 
+ * Technical Implementation:
+ * - Uses ProseMirror plugins for real-time DOM monitoring
+ * - Measures rendered content height to detect page overflow
+ * - Automatically creates new pages and redistributes content
+ * - Maintains page numbering and document integrity
+ * - Provides manual page break functionality
+ * 
+ * This extension replaces the default document structure to enable
+ * page-based content organization instead of flat content flow.
  */
 export const Page = Node.create({
   name: 'page',
-  group: 'pageWrapper',
-  content: 'block*',
-  isolating: true,
-  defining: true,
-  selectable: false,
+  group: 'pageWrapper', // Groups pages as wrapper elements
+  content: 'block*', // Can contain any block-level content
+  isolating: true, // Prevents content from bleeding between pages
+  defining: true, // Makes this node a structural boundary
+  selectable: false, // Users can't select entire pages directly
 
+  /**
+   * Page Extension Configuration Options
+   * 
+   * Defines the page layout, dimensions, and behavior:
+   * - Page dimensions based on A4 paper at 72 DPI
+   * - Margin settings for proper content spacing
+   * - Header and footer configuration with dynamic content
+   * - Pagination behavior controls
+   */
   addOptions() {
     return {
-      pageHeight: 842, // A4 @ 72dpi approx
-      pageWidth: 595,
-      marginTop: 20,
-      marginBottom: 20,
-      marginLeft: 20,
-      marginRight: 20,
-      headerHeight: 50,
-      footerHeight: 40,
-      headerLeft: '',
-      headerRight: '',
-      footerLeft: 'Page {page}',
-      footerRight: '',
-      autoPaginate: true,
-      debug: false,
-      maxReflowIterations: 10,
+      pageHeight: 842, // A4 height at 72 DPI (11.7" * 72)
+      pageWidth: 595, // A4 width at 72 DPI (8.3" * 72)
+      marginTop: 20, // Top margin in pixels
+      marginBottom: 20, // Bottom margin in pixels
+      marginLeft: 20, // Left margin in pixels
+      marginRight: 20, // Right margin in pixels
+      headerHeight: 50, // Reserved space for headers
+      footerHeight: 40, // Reserved space for footers
+      headerLeft: '', // Left-aligned header text
+      headerRight: '', // Right-aligned header text
+      footerLeft: 'Page {page}', // Left-aligned footer (supports {page} placeholder)
+      footerRight: '', // Right-aligned footer text
+      autoPaginate: true, // Enable automatic content overflow handling
+      debug: false, // Debug mode for development
+      maxReflowIterations: 10, // Prevent infinite pagination loops
     }
   },
 
+  /**
+   * Page Node Attributes
+   * 
+   * Defines the data stored with each page node:
+   * - Unique ID for page identification
+   * - Page number for sequential ordering
+   * - HTML attribute mapping for persistence
+   */
   addAttributes() {
     return {
       id: {

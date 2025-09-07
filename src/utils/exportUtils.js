@@ -1,4 +1,17 @@
-// Utilities to export paginated document where pages are persisted as div[data-type="page"] nodes
+// Export Utilities - Document output functionality for the TipTap editor
+// Handles conversion of paginated documents to various formats while preserving layout
+
+/**
+ * extractPageHtml - Extracts individual page HTML from a paginated document
+ * 
+ * Purpose:
+ * - Parses document HTML to find page nodes
+ * - Returns array of individual page HTML strings
+ * - Maintains page structure for export operations
+ * 
+ * @param {string} html - Complete document HTML
+ * @returns {Array<string>} - Array of page HTML strings
+ */
 export function extractPageHtml(html) {
 	if (!html) return []
 	const div = document.createElement('div')
@@ -6,6 +19,12 @@ export function extractPageHtml(html) {
 	return Array.from(div.querySelectorAll('div[data-type="page"]')).map(p => p.outerHTML)
 }
 
+/**
+ * concatenatePages - Joins pages with delimiter for processing
+ * 
+ * Used for export operations that need to process pages sequentially
+ * while maintaining page boundaries.
+ */
 export function concatenatePages(html) {
 	return extractPageHtml(html).join('\n<!--PAGE_DELIM-->\n')
 }

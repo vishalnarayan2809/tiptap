@@ -27,15 +27,6 @@ The document can be exported in various formats while preserving pagination:
 - Export to PDF with headers/footers intact
 - Export to HTML that maintains the multi-page structure
 
-## Getting Started
-
-```bash
-# Install dependencies
-npm install
-
-# Run development server
-npm run dev
-```
 
 ## Note for Future Developers
 
@@ -46,4 +37,3 @@ While this project demonstrates a custom implementation of pagination with TipTa
 
 These official features will likely be more stable and better maintained than custom implementations.
 
-For more information, visit [tiptap.dev](https://tiptap.dev/).
